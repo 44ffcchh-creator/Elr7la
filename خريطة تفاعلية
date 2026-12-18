@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#061326" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="رحلة هداية من تونس إلى مصر — وأحمد مستنيها في المنصورة" />
+    <title>رحلة هداية من تونس إلى مصر </title>
+
+    <!-- Google Fonts: Cairo & Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- GSAP & MotionPathPlugin -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"></script>
+
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+
+    <style>
+        :root {
+            /* Default: Royal Twilight Cartographic Theme */
+            --bg-deep: #061326;
+            --bg-sea: #0a1f3d;
+            --bg-sea-grad: #0e2e54;
+            --land-fill: #132c4c;
+            --land-egypt: #1a3756;
+            --land-stroke: rgba(245, 197, 99, 0.35);
+            --nile-color: #2dd4bf;
+            --gold: #f5c563;
+            --gold-glow: rgba(245, 197, 99, 0.55);
+            --teal: #2dd4bf;
+            --teal-glow: rgba(45, 212, 191, 0.45);
+            --glass-bg: rgba(10, 24, 46, 0.78);
+            --glass-border: rgba(245, 197, 99, 0.25);
+            --text-main: #f8fafc;
+            --text-muted: #cbd5e1;
+            --grid-line: rgba(148, 163, 184, 0.08);
+            --cloud-fill: rgba(255, 255, 255, 0.06);
+        }
+
+        body.theme-sand {
+            /* Light Sand Cartographic Theme */
+            --bg-deep: #f4ead5;
+            --bg-sea: #cfe6ef;
+            --bg-sea-grad: #b2d8e8;
+            --land-fill: #efe2c4;
+            --land-egypt: #e6d1a3;
+            --land-stroke: rgba(180, 130, 50, 0.45);
+            --nile-color: #0284c7;
+            --gold: #b45309;
+            --gold-glow: rgba(217, 119, 6, 0.35);
+            --teal: #0d9488;
+            --teal-glow: rgba(13, 148, 136, 0.3);
+            --glass-bg: rgba(255, 251, 240, 0.85);
+            --glass-border: rgba(180, 130, 50, 0.3);
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --grid-line: rgba(15, 23, 42, 0.07);
+            --cloud-fill: rgba(255, 255, 255, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-main);
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+            overscroll-behavior: none;
+            touch-action: manipulation;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+        }
+
+        /* Map SVG Container */
+        #map-wrapper {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 45% 40%, var(--bg-sea-grad) 0%, var(--bg-sea) 55%, var(--bg-deep) 100%);
+            overflow: hidden;
+            transition: background 0.5s ease;
+        }
+
+        #journey-svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            user-select: none;
+        }
+
+        /* Glowing Route Lines */
+        .route-bg {
+            fill: none;
+            stroke: var(--gold);
+            stroke-opacity: 0.22;
+            stroke-width: 2.5;
+            stroke-dasharray: 6 7;
+            stroke-linecap: round;
+        }
+
+        .route-active {
+            fill: none;
+            stroke: url(#routeGradient);
+            stroke-width: 4;
+            stroke-linecap: round;
+            filter: url(#glow);
+        }
+
+        .route-main-bg {
+            stroke: var(--teal);
+            stroke-opacity: 0.35;
+            stroke-width: 3;
+            stroke-dasharray: 8 8;
+        }
+
+        /* Mind-map Nodes */
+        .map-node {
+            cursor: pointer;
+            transition: transform 0.25s ease;
+        }
+
+        .map-node .node-core {
+            transition: fill 0.3s ease, r 0.3s ease, stroke 0.3s ease;
+        }
+
+        .map-node:hover .node-core {
+            r: 14;
+            filter: url(#glow);
+        }
+
+        .map-node.active .node-core {
+            fill: var(--gold);
+            stroke: #ffffff;
+            stroke-width: 3;
+            filter: url(#glowStrong);
+        }
+
+        .node-label-bg {
+            fill: var(--glass-bg);
+            stroke: var(--glass-border);
+            stroke-width: 1.2;
+            transition: all 0.3s ease;
+        }
+
+        .map-node.active .node-label-bg {
+            stroke: var(--gold);
+            stroke-width: 2;
+        }
+
+        .node-label-text {
+            fill: var(--text-main);
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 13px;
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar for Drawer & Timeline */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 10px;
+        }
+
+        /* Button Shine Effect */
+        .btn-gold {
+            background: linear-gradient(135deg, #f5c563 0%, #d99b26 100%);
+            color: #0b1628;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(245, 197, 99, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 25px rgba(245, 197, 99, 0.5);
+        }
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        /* Floating particles */
+        .star-particle {
+            fill: var(--gold);
+            opacity: 0.4;
+        }
+
+        /* Active Timeline Step */
+        .timeline-step {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .timeline-step.active {
+            background: linear-gradient(135deg, #f5c563 0%, #d99b26 100%);
+            color: #0b1628;
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 6px 18px rgba(245, 197, 99, 0.35);
+            border-color: transparent;
+        }
+
+        /* Responsive Info Drawer */
+        #detail-drawer {
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
+        }
+        #detail-drawer.closed {
+            transform: translateX(-115%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        @media (max-width: 768px) {
+            #detail-drawer {
+                top: auto !important;
+                bottom: 84px !important;
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                max-height: 48vh !important;
+            }
+            #detail-drawer.closed {
+                transform: translateY(120%);
+            }
+        }
+
+        /* Plane glow */
+        #airplane-group {
+            filter: drop-shadow(0 0 12px rgba(245, 197, 99, 0.85));
+            pointer-events: none;
+        }
+
+        /* ===== Added: mobile + personalization ===== */
+        #journey-svg { touch-action: none; cursor: grab; }
+        #journey-svg.panning { cursor: grabbing; }
+        .hit-area { fill: transparent; }
+        .map-node.special .node-core { fill: #fb7185 !important; stroke: #ffffff !important; }
+        .heart-float {
+            font-size: 18px;
+            animation: floaty 1.8s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center;
+            pointer-events: none;
+        }
+        @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        #top-header { top: calc(env(safe-area-inset-top, 0px) + 0.75rem); }
+        #timeline-nav { bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem); }
+        #flight-toast { top: calc(env(safe-area-inset-top, 0px) + 5.5rem); }
+
+        #hearts-layer { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+        .heart-pop { position: absolute; bottom: -10px; opacity: 0; }
+
+        #welcome {
+            background: radial-gradient(circle at 50% 30%, var(--bg-sea-grad) 0%, var(--bg-deep) 100%);
+            padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+        }
+
+        @media (max-width: 768px) {
+            #detail-drawer {
+                top: auto !important;
+                bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important;
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                max-height: 42vh !important;
+                max-height: 42dvh !important;
+                padding: 0.9rem !important;
+                border-radius: 1.5rem !important;
+            }
+            #detail-drawer.closed { transform: translateY(130%); }
+            #drawer-banner { height: 4.25rem !important; margin-bottom: 0.6rem !important; }
+            #drawer-icon { font-size: 2rem !important; }
+            #flight-toast {
+                top: calc(env(safe-area-inset-top, 0px) + 4.4rem) !important;
+                left: 0 !important; right: 0 !important;
+                margin: 0 auto; width: max-content; max-width: 92vw;
+            }
+            /* lighter rendering on phones: glow filters are expensive while the camera moves */
+            .route-active, #airplane-group, .map-node.active .node-core, .map-node:hover .node-core { filter: none !important; }
+            .glass-panel { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+        }
+        /* phones in landscape */
+        @media (max-height: 520px) and (min-width: 769px) {
+            #detail-drawer {
+                top: calc(env(safe-area-inset-top, 0px) + 4rem) !important;
+                width: 300px !important;
+                max-height: calc(100dvh - 8.5rem) !important;
+                padding: 0.9rem !important;
+            }
+            #drawer-banner { height: 3.5rem !important; margin-bottom: 0.5rem !important; }
+        }
+        @media (prefers-reduced-motion: reduce) { .heart-float { animation: none; } }
+    </style>
+</head>
+<body>
+    <!-- Main Interactive Map Stage -->
+    <div id="map-wrapper">
+
+        <!-- Floating Top Header -->
+        <header id="top-header" class="fixed left-3 right-3 z-30 flex items-center justify-between gap-2 pointer-events-none">
+            <div class="glass-panel pointer-events-auto rounded-2xl px-3 sm:px-4 py-2 sm:py-2.5 flex items-center gap-3">
+                <div class="hidden sm:flex w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-teal-500 items-center justify-center text-slate-950 shadow-lg">
+                    <i class="fa-solid fa-plane-departure text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold leading-tight">
+                        <span class="sm:hidden">رحلة هداية </span>
+                        <span class="hidden sm:inline">رحلة هداية من تونس إلى مصر</span>
+                    </h1>
+                    <p class="hidden sm:block text-xs opacity-75">أحمد مستنيكِ في المنصورة </p>
+                </div>
+            </div>
+
+            <div class="glass-panel pointer-events-auto rounded-2xl p-1 sm:p-1.5 flex items-center gap-1 sm:gap-2">
+                <button id="btn-auto-tour" class="btn-gold rounded-xl px-3.5 h-10 sm:h-auto sm:py-2 text-xs sm:text-sm flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-play"></i>
+                    <span class="hidden sm:inline">ابدأ الرحلة بالطائرة</span>
+                    <span class="sm:hidden">ابدأ</span>
+                </button>
+                <button id="btn-replay" class="hidden sm:flex rounded-xl px-3 py-2 text-sm border border-white/15 hover:bg-white/10 transition items-center gap-1.5 cursor-pointer" title="إعادة التشغيل">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>إعادة</span>
+                </button>
+                <button id="btn-overview" class="rounded-xl w-10 h-10 sm:w-auto sm:h-auto sm:px-3 sm:py-2 text-sm border border-white/15 hover:bg-white/10 transition flex items-center justify-center gap-1.5 cursor-pointer" title="عرض الخريطة كاملة" aria-label="عرض الخريطة كاملة">
+                    <i class="fa-solid fa-expand"></i>
+                    <span class="hidden sm:inline">الخريطة كاملة</span>
+                </button>
+                <button id="btn-sound" class="rounded-xl w-10 h-10 sm:w-9 sm:h-9 border border-white/15 hover:bg-white/10 transition flex items-center justify-center cursor-pointer" title="تشغيل/كتم المؤثرات الصوتية" aria-label="الصوت">
+                    <i class="fa-solid fa-volume-xmark text-sm"></i>
+                </button>
+                <button id="btn-theme" class="rounded-xl w-10 h-10 sm:w-9 sm:h-9 border border-white/15 hover:bg-white/10 transition flex items-center justify-center cursor-pointer" title="تغيير المظهر (ليلي / رملي)" aria-label="تغيير المظهر">
+                    <i class="fa-solid fa-sun text-sm text-amber-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Center Interactive SVG Map & Mind Map -->
+        <svg id="journey-svg" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <!-- Glowing Filters -->
+                <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+                    <feGaussianBlur stdDeviation="4" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+                <filter id="glowStrong" x="-60%" y="-60%" width="220%" height="220%">
+                    <feGaussianBlur stdDeviation="7" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+
+                <!-- Active Route Gradient -->
+                <linearGradient id="routeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#2dd4bf" />
+                    <stop offset="50%" stop-color="#f5c563" />
+                    <stop offset="100%" stop-color="#fb923c" />
+                </linearGradient>
+
+                <!-- Sea Wave Pattern -->
+                <pattern id="seaGrid" width="60" height="60" patternUnits="userSpaceOnUse">
+                    <path d="M 60 0 L 0 0 0 60" fill="none" stroke="var(--grid-line)" stroke-width="1" />
+                </pattern>
+            </defs>
+
+            <!-- Background Cartographic Grid -->
+            <rect x="-300" y="-300" width="1800" height="1700" fill="url(#seaGrid)" />
+
+            <!-- Decorative Compass Rose (Bottom Left) -->
+            <g id="compass-rose" transform="translate(115, 580)" opacity="0.32">
+                <circle r="54" fill="none" stroke="var(--gold)" stroke-width="1.2" stroke-dasharray="4 4" />
+                <circle r="40" fill="none" stroke="var(--gold)" stroke-width="1" />
+                <polygon points="0,-46 6,-10 0,0 -6,-10" fill="var(--gold)" />
+                <polygon points="0,46 6,10 0,0 -6,10" fill="var(--teal)" />
+                <polygon points="-46,0 -10,6 0,0 -10,-6" fill="var(--gold)" opacity="0.6" />
+                <polygon points="46,0 10,6 0,0 10,-6" fill="var(--gold)" opacity="0.6" />
+                <text x="0" y="-58" text-anchor="middle" fill="var(--gold)" font-size="11" font-weight="700">ش</text>
+                <text x="0" y="68" text-anchor="middle" fill="var(--gold)" font-size="11" font-weight="700">ج</text>
+            </g>
+
+            <!-- Stylized Decorative Stars / Desert Dust -->
+            <g id="particles-layer"></g>
+
+            <!-- Stylized North Africa Coastline & Landmasses -->
+            <g id="landmasses">
+                <!-- Tunisia & Libya (West to Center) -->
+                <path d="M 0,180 Q 95,180 140,210 Q 190,235 185,295 Q 195,335 240,350 Q 320,375 380,350 Q 445,320 495,355 L 495,1100 L 0,1100 Z"
+                      fill="var(--land-fill)" stroke="var(--land-stroke)" stroke-width="2" />
+
+                <!-- Egypt (Main Landmass) -->
+                <path d="M 495,215 Q 565,185 620,165 Q 685,140 745,165 Q 805,190 855,210 L 895,245 Q 925,280 950,335 Q 980,385 1030,455 Q 1085,540 1130,720 L 1160,1100 L 495,1100 Z"
+                      fill="var(--land-egypt)" stroke="var(--land-stroke)" stroke-width="2.5" />
+
+                <!-- Sinai Peninsula -->
+                <path d="M 855,210 Q 915,210 955,235 Q 985,275 970,355 Q 955,395 925,365 Q 890,320 865,260 Z"
+                      fill="var(--land-egypt)" stroke="var(--land-stroke)" stroke-width="2" />
+
+                <!-- Stylized Red Sea Water Accent -->
+                <path d="M 920,355 Q 955,380 980,455 Q 1025,570 1070,720 L 1090,1100 L 1200,1100 L 1200,320 Q 1060,310 970,340 Z"
+                      fill="var(--bg-sea)" opacity="0.65" stroke="var(--teal)" stroke-opacity="0.3" stroke-width="1.5" />
+
+                <!-- Winding Nile River (Aswan -> Luxor -> Cairo -> Delta) -->
+                <g id="nile-river">
+                    <!-- Glow under-stroke -->
+                    <path d="M 765,1100 L 760,720 Q 755,640 770,585 Q 815,515 795,465 Q 765,400 725,345 Q 695,305 685,265"
+                          fill="none" stroke="var(--teal)" stroke-width="8" opacity="0.22" stroke-linecap="round" />
+                    <!-- Main river -->
+                    <path d="M 765,1100 L 760,720 Q 755,640 770,585 Q 815,515 795,465 Q 765,400 725,345 Q 695,305 685,265"
+                          fill="none" stroke="var(--nile-color)" stroke-width="3.2" stroke-linecap="round" />
+                    <!-- Delta Branches -->
+                    <path d="M 685,265 Q 650,210 620,165" fill="none" stroke="var(--nile-color)" stroke-width="2.4" stroke-linecap="round" />
+                    <path d="M 685,265 Q 715,215 745,175" fill="none" stroke="var(--nile-color)" stroke-width="2.2" stroke-linecap="round" />
+                </g>
+
+                <!-- Subtle Geographic Labels -->
+                <text x="380" y="135" fill="var(--text-muted)" opacity="0.45" font-size="16" font-weight="700" letter-spacing="3">البحر الأبيض المتوسط</text>
+                <text x="1080" y="510" fill="var(--teal)" opacity="0.4" font-size="14" font-weight="700" transform="rotate(62, 1080, 510)">البحر الأحمر</text>
+                <text x="330" y="470" fill="var(--text-muted)" opacity="0.22" font-size="22" font-weight="800">ليبيا</text>
+                <text x="615" y="485" fill="var(--gold)" opacity="0.16" font-size="38" font-weight="900">مِصْر</text>
+                <text x="115" y="340" fill="var(--teal)" opacity="0.25" font-size="20" font-weight="800">تونس</text>
+                <text x="640" y="940" fill="var(--text-muted)" opacity="0.22" font-size="22" font-weight="800">السودان</text>
+            </g>
+
+            <!-- Drifting Clouds Layer -->
+            <g id="clouds-layer" pointer-events="none">
+                <g class="cloud-shape" transform="translate(260, 120)">
+                    <ellipse cx="0" cy="0" rx="45" ry="16" fill="var(--cloud-fill)" />
+                    <ellipse cx="-22" cy="5" rx="28" ry="12" fill="var(--cloud-fill)" />
+                    <ellipse cx="26" cy="4" rx="24" ry="11" fill="var(--cloud-fill)" />
+                </g>
+                <g class="cloud-shape" transform="translate(520, 95)">
+                    <ellipse cx="0" cy="0" rx="52" ry="18" fill="var(--cloud-fill)" />
+                    <ellipse cx="-26" cy="6" rx="30" ry="12" fill="var(--cloud-fill)" />
+                    <ellipse cx="30" cy="6" rx="26" ry="11" fill="var(--cloud-fill)" />
+                </g>
+                <g class="cloud-shape" transform="translate(880, 125)">
+                    <ellipse cx="0" cy="0" rx="40" ry="14" fill="var(--cloud-fill)" />
+                    <ellipse cx="20" cy="4" rx="25" ry="10" fill="var(--cloud-fill)" />
+                </g>
+            </g>
+
+            <!-- Curved Flight Paths (Background Mind-Map Branches) -->
+            <g id="routes-bg-layer">
+                <!-- Main Flight: Tunisia -> Cairo -->
+                <path id="path-tunis-cairo" class="route-bg route-main-bg"
+                      d="M 155,250 Q 420,105 690,290" />
+
+                <!-- Mind Map Branches from Cairo -->
+                <path id="path-cairo-giza" class="route-bg" d="M 690,290 Q 635,335 570,325" />
+                <path id="path-cairo-gem" class="route-bg" d="M 690,290 Q 605,240 520,265" />
+                <path id="path-cairo-khan" class="route-bg" d="M 690,290 Q 745,285 785,235" />
+                <path id="path-cairo-mansoura" class="route-bg" d="M 690,290 Q 665,245 715,215" />
+                <path id="path-cairo-alex" class="route-bg" d="M 690,290 Q 645,215 620,150" />
+                <path id="path-cairo-sharm" class="route-bg" d="M 690,290 Q 840,285 955,370" />
+                <path id="path-cairo-luxor" class="route-bg" d="M 690,290 Q 785,375 795,495" />
+                <path id="path-cairo-aswan" class="route-bg" d="M 690,290 Q 680,480 765,630" />
+            </g>
+
+            <!-- Active Animated Drawing Route Layer -->
+            <g id="routes-active-layer">
+                <path id="active-flight-line" class="route-active" d="" />
+            </g>
+
+            <!-- Pulsing Radar Rings for Active Node -->
+            <g id="radar-pulse-group" transform="translate(155, 250)" pointer-events="none">
+                <circle class="radar-ring" r="12" fill="none" stroke="var(--gold)" stroke-width="2.5" opacity="0.8" />
+                <circle class="radar-ring" r="12" fill="none" stroke="var(--teal)" stroke-width="2" opacity="0.6" />
+            </g>
+
+            <!-- Mind Map Nodes Layer (Populated by JS) -->
+            <g id="nodes-layer"></g>
+
+            <!-- Animated Airplane -->
+            <g id="airplane-group" transform="translate(155, 250)">
+                <!-- Subtle Engine Trail Glow -->
+                <path d="M -18,0 L -38,0" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+                <!-- Clean Vector Airplane pointing RIGHT (0 deg) for MotionPath autoRotate -->
+                <g transform="scale(1.15)">
+                    <path d="M 18,0 C 12,-3 6,-3 2,-3 L -8,-14 L -12,-14 L -6,-3 L -14,-2 L -18,-7 L -21,-7 L -18,0 L -21,7 L -18,7 L -14,2 L -6,3 L -12,14 L -8,14 L 2,3 C 6,3 12,3 18,0 Z"
+                          fill="#f5c563" stroke="#061326" stroke-width="1" stroke-linejoin="round" />
+                </g>
+            </g>
+        </svg>
+
+        <!-- Rich Landmark Detail Drawer (Slides in smoothly) -->
+        <aside id="detail-drawer" class="closed glass-panel fixed top-24 left-4 z-20 w-[340px] sm:w-[370px] rounded-3xl p-5 overflow-y-auto max-h-[calc(100vh-200px)] custom-scroll">
+            <div class="flex items-start justify-between gap-2 mb-3">
+                <div>
+                    <span id="drawer-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-2">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>نقطة الانطلاق</span>
+                    </span>
+                    <h2 id="drawer-title" class="text-xl font-extrabold leading-snug">تونس العاصمة</h2>
+                    <p id="drawer-city" class="text-xs opacity-75 flex items-center gap-1 mt-0.5">
+                        <i class="fa-solid fa-map-pin text-teal-400"></i>
+                        <span>الجمهورية التونسية</span>
+                    </p>
+                </div>
+                <button id="drawer-close" class="w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center transition cursor-pointer" title="إغلاق">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Decorative Banner -->
+            <div id="drawer-banner" class="w-full h-28 rounded-2xl mb-4 flex items-center justify-center relative overflow-hidden border border-white/10">
+                <i id="drawer-icon" class="fa-solid fa-plane-departure text-5xl text-white/90 drop-shadow-lg"></i>
+                <div class="absolute bottom-2 left-3 text-[11px] font-bold bg-black/35 px-2.5 py-0.5 rounded-full backdrop-blur-sm">
+                    <span id="drawer-step-counter">1 / 9</span>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <p id="drawer-desc" class="text-sm leading-relaxed opacity-90 mb-4">
+                بوابة المتوسط الساحرة ونقطة انطلاق رحلتنا الجوية نحو أرض الكنانة.
+            </p>
+
+            <!-- Fun Fact Box -->
+            <div class="rounded-2xl p-3.5 mb-4 border border-teal-400/25 bg-teal-500/10">
+                <div class="flex items-center gap-1.5 text-xs font-extrabold text-teal-300 mb-1">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>هل تعلم؟</span>
+                </div>
+                <p id="drawer-fact" class="text-xs leading-relaxed opacity-90">
+                    الرحلة الجوية المباشرة من تونس إلى القاهرة تستغرق نحو 3 ساعات و15 دقيقة فقط!
+                </p>
+            </div>
+
+            <!-- Tags -->
+            <div id="drawer-tags" class="flex flex-wrap gap-1.5 mb-5"></div>
+
+            <!-- Navigation Buttons -->
+            <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+                <button id="btn-prev" class="flex-1 rounded-xl py-2.5 text-xs font-bold border border-white/15 hover:bg-white/10 transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-arrow-right"></i>
+                    <span>السابق</span>
+                </button>
+                <button id="btn-next" class="flex-1 btn-gold rounded-xl py-2.5 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>التالي</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Bottom Timeline / Progress Bar -->
+        <nav id="timeline-nav" class="fixed left-3 right-3 z-20 flex justify-center pointer-events-none">
+            <div class="glass-panel pointer-events-auto rounded-2xl px-3 py-2 max-w-full overflow-x-auto custom-scroll flex items-center gap-2" id="timeline-bar">
+                <!-- Populated by JavaScript -->
+            </div>
+        </nav>
+
+        <!-- Toast Status Pill -->
+        <div id="flight-toast" class="fixed right-4 z-20 glass-panel rounded-full px-4 py-2 text-xs font-bold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+            <i class="fa-solid fa-plane text-amber-400"></i>
+            <span id="flight-toast-text">جاري الطيران إلى القاهرة...</span>
+        </div>
+    </div>
+
+    <!-- Hearts celebration layer -->
+    <div id="hearts-layer" aria-hidden="true"></div>
+
+    <!-- Welcome screen -->
+    <div id="welcome" class="fixed inset-0 z-50 flex items-center justify-center">
+        <div class="glass-panel rounded-3xl p-6 max-w-md w-full text-center">
+            <div class="text-5xl mb-3">✈️</div>
+            <p class="text-xs font-bold mb-1" style="color: var(--gold)">نحول نخليه رحلة مميزة</p>
+            <h2 id="welcome-title" class="text-2xl font-extrabold leading-snug mb-3"></h2>
+            <p id="welcome-msg" class="text-sm leading-relaxed opacity-90 mb-5"></p>
+            <button id="welcome-start" class="btn-gold w-full rounded-2xl py-3 text-sm mb-2 cursor-pointer">يلا نبدأ الرحلة </button>
+            <button id="welcome-explore" class="w-full rounded-2xl py-2.5 text-xs border border-white/15 hover:bg-white/10 transition cursor-pointer">هستكشف الخريطة بنفسي</button>
+        </div>
+    </div>
+
+    <script>
+        // Register GSAP MotionPathPlugin
+        gsap.registerPlugin(MotionPathPlugin);
+
+        // ============================================================
+        // 1. LANDMARKS DATA (Arabic Mind-Map Nodes & Details)
+        // ============================================================
+        // ✏️ عدّل الأسماء والرسالة من هنا
+        const CONFIG = {
+            traveler: 'هداية',
+            host: 'أحمد',
+            hostCity: 'المنصورة',
+            welcomeTitle: 'أهلاً بيكِ في مصر يا هداية ',
+            welcomeMessage: ' أحمد مستنيكِ في المنصورة.'
+        };
+
+        const landmarks = [
+            {
+                id: 'tunis',
+                name: 'هداية تنطلق من تونس',
+                shortName: 'هداية (تونس)',
+                city: 'تونس العاصمة / قرطاج',
+                badge: 'نقطة الانطلاق',
+                icon: 'fa-solid fa-plane-departure',
+                banner: 'linear-gradient(135deg, #0ea5e9 0%, #0f172a 100%)',
+                x: 155,
+                y: 250,
+                isHub: true,
+                desc: 'من عبق المتوسط وسحر سيدي بوسعيد وأسوار قرطاج التاريخية، تنطلق هداية في رحلة جوية ساحرة شرقاً نحو أرض الحضارة... وفي آخر الطريق أحمد في انتظارها.',
+                fact: 'تجمع تونس بين عراقة قرطاج التي تأسست عام 814 قبل الميلاد وجمال السواحل المتوسطية الهادئة.',
+                tags: ['هداية', 'نقطة الانطلاق', 'تاريخ قرطاج']
+            },
+            {
+                id: 'cairo',
+                name: 'القاهرة - المحطة الرئيسية',
+                shortName: 'القاهرة',
+                city: 'مصر - قلب الخريطة الذهنية',
+                badge: 'محطة الوصول',
+                icon: 'fa-solid fa-city',
+                banner: 'linear-gradient(135deg, #d97706 0%, #1e293b 100%)',
+                x: 690,
+                y: 290,
+                isHub: true,
+                desc: 'بعد عبور البحر الأبيض المتوسط، تحط طائرة هداية في القاهرة؛ مدينة الألف مئذنة والمركز الرئيسي الذي تتفرع منه خريطتنا الذهنية نحو أجمل معالم مصر.',
+                fact: 'تُعد القاهرة الكبرى من أكبر المدن في أفريقيا والشرق الأوسط وتجمع بين التاريخ الفرعوني والإسلامي والحديث.',
+                tags: ['المحطة الرئيسية', 'مدينة الألف مئذنة', 'نهر النيل']
+            },
+            {
+                id: 'giza',
+                name: 'أهرامات الجيزة وأبو الهول',
+                shortName: 'الأهرامات',
+                city: 'الجيزة، مصر',
+                badge: 'عجيبة الدنيا',
+                icon: 'fa-solid fa-mountain',
+                banner: 'linear-gradient(135deg, #b45309 0%, #451a03 100%)',
+                x: 570,
+                y: 325,
+                desc: 'واحدة من أعظم عجائب الدنيا السبع القديمة وأيقونة الحضارة المصرية التي تتحدى الزمن منذ أكثر من 4500 عام.',
+                fact: 'يتكون الهرم الأكبر (خوفو) من أكثر من 2.3 مليون كتلة حجرية ضخمة تزن الواحدة عدة أطنان.',
+                tags: ['تاريخ فرعوني', 'عجائب الدنيا', 'الجيزة']
+            },
+            {
+                id: 'gem',
+                name: 'المتحف المصري الكبير',
+                shortName: 'المتحف الكبير',
+                city: 'ميدان الرماية، الجيزة',
+                badge: 'تحفة معمارية',
+                icon: 'fa-solid fa-landmark',
+                banner: 'linear-gradient(135deg, #0d9488 0%, #134e4a 100%)',
+                x: 520,
+                y: 265,
+                desc: 'أكبر متحف أثري في العالم مخصص لحضارة واحدة، يطل مباشرة على أهرامات الجيزة ويضم مجموعة الملك توت عنخ آمون كاملة.',
+                fact: 'تم تصميم واجهة المتحف الهندسية لتتناغم مع خطوط الأهرامات الثلاثة في مشهد بصري مذهل.',
+                tags: ['آثار', 'متحف عالمي', 'توت عنخ آمون']
+            },
+            {
+                id: 'khan',
+                name: 'خان الخليلي وشارع المعز',
+                shortName: 'خان الخليلي',
+                city: 'القاهرة التاريخية',
+                badge: 'تراث إسلامي',
+                icon: 'fa-solid fa-mosque',
+                banner: 'linear-gradient(135deg, #9333ea 0%, #1e1b4b 100%)',
+                x: 785,
+                y: 235,
+                desc: 'قلب القاهرة الفاطمية النابض بالحياة؛ أزقة عتيقة تفوح برائحة البخور والقهوة المصرية، وأسواق للحرف اليدوية والمشغولات النحاسية.',
+                fact: 'تأسس سوق خان الخليلي في أواخر القرن الرابع عشر الميلادي ويضم مقهى الفيشاوي الأثري الشهير.',
+                tags: ['تسوق وتراث', 'القاهرة الفاطمية', 'أجواء ليلية']
+            },
+            {
+                id: 'alex',
+                name: 'الإسكندرية وقلعة قايتباي',
+                shortName: 'الإسكندرية',
+                city: 'ساحل البحر المتوسط',
+                badge: 'عروس المتوسط',
+                icon: 'fa-solid fa-chess-rook',
+                banner: 'linear-gradient(135deg, #0284c7 0%, #0c4a6e 100%)',
+                x: 620,
+                y: 150,
+                desc: 'مدينة النسيم البحري ومكتبة الإسكندرية العريقة وقلعة قايتباي التي شُيدت على نفس موقع منارة الإسكندرية القديمة.',
+                fact: 'تأسست الإسكندرية عام 331 قبل الميلاد على يد الإسكندر الأكبر وتُعد بوابة مصر البحرية على المتوسط.',
+                tags: ['بحر المتوسط', 'تاريخ إسلامي', 'ثقافة']
+            },
+            {
+                id: 'sharm',
+                name: 'شرم الشيخ والبحر الأحمر',
+                shortName: 'شرم الشيخ',
+                city: 'جنوب سيناء',
+                badge: 'بحر ومغامرة',
+                icon: 'fa-solid fa-water',
+                banner: 'linear-gradient(135deg, #06b6d4 0%, #0e7490 100%)',
+                x: 955,
+                y: 370,
+                desc: 'مدينة السلام الساحرة في قلب سيناء، جنة عشاق الغوص والشعاب المرجانية الخلابة ومحمية رأس محمد الطبيعية.',
+                fact: 'تحتضن مياه شرم الشيخ أكثر من 1000 نوع من الأسماك الملونة والشعاب المرجانية النادرة.',
+                tags: ['غوص', 'البحر الأحمر', 'استجمام']
+            },
+            {
+                id: 'luxor',
+                name: 'الأقصر ومعبد الكرنك',
+                shortName: 'الأقصر',
+                city: 'صعيد مصر',
+                badge: 'متحف مفتوح',
+                icon: 'fa-solid fa-sun',
+                banner: 'linear-gradient(135deg, #ea580c 0%, #7c2d12 100%)',
+                x: 795,
+                y: 495,
+                desc: 'طيبة القديمة التي تضم ثلث آثار العالم، من بهو الأعمدة المهيب في معبد الكرنك إلى طريق الكباش ووادي الملوك.',
+                fact: 'يُعد مجمع معابد الكرنك أكبر دار عبادة قديمة في التاريخ، واستغرق بناؤه وتوسعته قرابة 2000 عام.',
+                tags: ['آثار فرعونية', 'صعيد مصر', 'رحلات نيلية']
+            },
+            {
+                id: 'aswan',
+                name: 'أسوان ومعبد أبو سمبل',
+                shortName: 'أسوان',
+                city: 'أقصى جنوب مصر',
+                badge: 'سحر النوبة',
+                icon: 'fa-solid fa-gem',
+                banner: 'linear-gradient(135deg, #f59e0b 0%, #78350f 100%)',
+                x: 765,
+                y: 630,
+                desc: 'الهدوء النوبي الأصيل والمياه الفيروزية وجنادل النيل الساحرة، وصولاً إلى معبد أبو سمبل العظيم المنحوت في قلب الجبل.',
+                fact: 'تتعامد الشمس مرتين سنوياً (22 فبراير و22 أكتوبر) على وجه الملك رمسيس الثاني داخل قدس الأقداس بأبو سمبل.',
+                tags: ['النوبة', 'أبو سمبل', 'طبيعة ساحرة']
+            },
+            {
+                id: 'mansoura',
+                name: 'المنصورة - مدينة أحمد',
+                shortName: 'المنصورة (أحمد)',
+                city: 'محافظة الدقهلية، دلتا النيل',
+                badge: 'محطة اللقاء',
+                icon: 'fa-solid fa-heart',
+                banner: 'linear-gradient(135deg, #e11d48 0%, #4c0519 100%)',
+                x: 715,
+                y: 215,
+                special: true,
+                desc: 'عاصمة محافظة الدقهلية على فرع دمياط من النيل، ومدينة أحمد. هنا تنتهي رحلة هداية، وأحمد في استقبالها بكل ترحيب 💛',
+                fact: 'تأسست المنصورة عام 1219م على يد السلطان الكامل الأيوبي، وبها دار ابن لقمان التي احتُجز فيها الملك الفرنسي لويس التاسع بعد معركة المنصورة عام 1250.',
+                tags: ['أحمد', 'الدقهلية', 'فرع دمياط', 'دار ابن لقمان']
+            }
+        ];
+
+        // ============================================================
+        // 2. STATE & AUDIO ENGINE (Web Audio API)
+        // ============================================================
+        let currentIndex = 0;
+        let isFlying = false;
+        let autoTourActive = false;
+        let autoTourTimer = null;
+        let soundEnabled = false;
+        let audioCtx = null;
+
+        function playTone(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'takeoff') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.35);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'arrive') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.12); // E5
+                    gain.gain.setValueAtTime(0.07, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                }
+            } catch (e) {
+                // Ignore audio errors
+            }
+        }
+
+        // ============================================================
+        // 3. BUILD SVG NODES, PARTICLES & TIMELINE
+        // ============================================================
+        const nodesLayer = document.getElementById('nodes-layer');
+        const timelineBar = document.getElementById('timeline-bar');
+        const particlesLayer = document.getElementById('particles-layer');
+        const svgNS = 'http://www.w3.org/2000/svg';
+
+        function buildParticles() {
+            for (let i = 0; i < 36; i++) {
+                const c = document.createElementNS(svgNS, 'circle');
+                c.setAttribute('cx', Math.random() * 1200);
+                c.setAttribute('cy', Math.random() * 1300 - 150);
+                c.setAttribute('r', (Math.random() * 1.8 + 0.6).toFixed(1));
+                c.setAttribute('class', 'star-particle');
+                particlesLayer.appendChild(c);
+            }
+            // Anime.js gentle twinkle
+            anime({
+                targets: '.star-particle',
+                opacity: [0.15, 0.75],
+                scale: [0.8, 1.4],
+                duration: () => anime.random(1800, 3800),
+                delay: () => anime.random(0, 2000),
+                direction: 'alternate',
+                loop: true,
+                easing: 'easeInOutSine'
+            });
+        }
+
+        function buildNodesAndTimeline() {
+            nodesLayer.innerHTML = '';
+            timelineBar.innerHTML = '';
+
+            landmarks.forEach((lm, idx) => {
+                // SVG Node Group
+                const g = document.createElementNS(svgNS, 'g');
+                g.setAttribute('class', `map-node ${idx === 0 ? 'active' : ''} ${lm.special ? 'special' : ''}`);
+                g.setAttribute('data-id', lm.id);
+                g.setAttribute('transform', `translate(${lm.x}, ${lm.y})`);
+                g.addEventListener('click', () => {
+                    if (justPanned) return;
+                    stopAutoTour();
+                    flyToLandmark(idx);
+                });
+
+                // Big invisible touch target (easier to tap on phones)
+                const hit = document.createElementNS(svgNS, 'circle');
+                hit.setAttribute('class', 'hit-area');
+                hit.setAttribute('r', 24);
+                g.appendChild(hit);
+
+                // Core Circle
+                const circle = document.createElementNS(svgNS, 'circle');
+                circle.setAttribute('class', 'node-core');
+                circle.setAttribute('r', lm.isHub ? 12 : 9.5);
+                circle.setAttribute('fill', lm.id === 'tunis' ? '#2dd4bf' : (lm.id === 'cairo' ? '#f5c563' : '#0f172a'));
+                circle.setAttribute('stroke', lm.isHub ? '#ffffff' : '#f5c563');
+                circle.setAttribute('stroke-width', lm.isHub ? '2.8' : '2.2');
+                g.appendChild(circle);
+
+                // Label Pill offset
+                const labelOffsetY = (lm.id === 'alex' || lm.id === 'mansoura') ? -28 : (lm.id === 'aswan' ? 28 : 26);
+                const labelWidth = Math.max(78, lm.shortName.length * 10 + 24);
+
+                const rect = document.createElementNS(svgNS, 'rect');
+                rect.setAttribute('class', 'node-label-bg');
+                rect.setAttribute('x', -labelWidth / 2);
+                rect.setAttribute('y', labelOffsetY - 13);
+                rect.setAttribute('width', labelWidth);
+                rect.setAttribute('height', 24);
+                rect.setAttribute('rx', 12);
+                g.appendChild(rect);
+
+                const text = document.createElementNS(svgNS, 'text');
+                text.setAttribute('class', 'node-label-text');
+                text.setAttribute('x', 0);
+                text.setAttribute('y', labelOffsetY + 4);
+                text.setAttribute('text-anchor', 'middle');
+                text.textContent = lm.shortName;
+                g.appendChild(text);
+
+                if (lm.special) {
+                    const heart = document.createElementNS(svgNS, 'text');
+                    heart.setAttribute('class', 'heart-float');
+                    heart.setAttribute('x', 0);
+                    heart.setAttribute('y', -54);
+                    heart.setAttribute('text-anchor', 'middle');
+                    heart.textContent = '💛';
+                    g.appendChild(heart);
+                }
+
+                nodesLayer.appendChild(g);
+
+                // Bottom Timeline Step Button
+                const btn = document.createElement('button');
+                btn.className = `timeline-step whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold border border-white/15 hover:bg-white/10 flex items-center gap-1.5 cursor-pointer ${idx === 0 ? 'active' : ''}`;
+                btn.setAttribute('data-index', idx);
+                btn.innerHTML = `<i class="${lm.icon} text-[10px]"></i><span>${lm.shortName}</span>`;
+                btn.addEventListener('click', () => {
+                    stopAutoTour();
+                    flyToLandmark(idx);
+                });
+                timelineBar.appendChild(btn);
+
+                // Arrow separator between timeline steps
+                if (idx < landmarks.length - 1) {
+                    const sep = document.createElement('i');
+                    sep.className = 'fa-solid fa-chevron-left text-[9px] opacity-35 shrink-0';
+                    timelineBar.appendChild(sep);
+                }
+            });
+        }
+
+        // ============================================================
+        // 4. ANIME.JS AMBIENT ANIMATIONS (Clouds & Radar Rings)
+        // ============================================================
+        function startAmbientAnimations() {
+            // Drifting clouds
+            anime({
+                targets: '.cloud-shape',
+                translateX: '+=45',
+                duration: () => anime.random(9000, 14000),
+                direction: 'alternate',
+                loop: true,
+                easing: 'easeInOutSine'
+            });
+
+            // Pulsing radar rings around active node
+            anime({
+                targets: '.radar-ring',
+                r: [12, 42],
+                opacity: [0.85, 0],
+                duration: 2000,
+                delay: anime.stagger(650),
+                loop: true,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        // ============================================================
+        // 5. FLIGHT & CAMERA ANIMATION (GSAP + MotionPathPlugin)
+        // ============================================================
+        function buildCurvedPath(from, to) {
+            // Use prettier arch for Tunis -> Cairo
+            if ((from.id === 'tunis' && to.id === 'cairo') || (from.id === 'cairo' && to.id === 'tunis')) {
+                const cx = (from.x + to.x) / 2;
+                const cy = Math.min(from.y, to.y) - 140;
+                return `M ${from.x},${from.y} Q ${cx},${cy} ${to.x},${to.y}`;
+            }
+            const midX = (from.x + to.x) / 2;
+            const midY = (from.y + to.y) / 2;
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            // Subtle curve offset
+            const curveX = midX - dy * 0.22;
+            const curveY = midY + dx * 0.22;
+            return `M ${from.x},${from.y} Q ${curveX},${curveY} ${to.x},${to.y}`;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('flight-toast');
+            document.getElementById('flight-toast-text').textContent = msg;
+            gsap.killTweensOf(toast);
+            gsap.to(toast, { opacity: 1, y: 0, duration: 0.3 });
+            gsap.to(toast, { opacity: 0, duration: 0.4, delay: 2.2 });
+        }
+
+        function updateActiveUI(index) {
+            document.querySelectorAll('.map-node').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+            });
+            document.querySelectorAll('.timeline-step').forEach((el, i) => {
+                el.classList.toggle('active', i === index);
+                if (i === index) {
+                    el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            });
+
+            const lm = landmarks[index];
+            document.getElementById('radar-pulse-group').setAttribute('transform', `translate(${lm.x}, ${lm.y})`);
+        }
+
+        function populateDrawer(index) {
+            const lm = landmarks[index];
+            document.getElementById('drawer-badge').innerHTML = `<i class="${lm.icon}"></i><span>${lm.badge}</span>`;
+            document.getElementById('drawer-title').textContent = lm.name;
+            document.getElementById('drawer-city').innerHTML = `<i class="fa-solid fa-map-pin text-teal-400"></i><span>${lm.city}</span>`;
+            document.getElementById('drawer-banner').style.background = lm.banner;
+            document.getElementById('drawer-icon').className = `${lm.icon} text-5xl text-white/90 drop-shadow-lg`;
+            document.getElementById('drawer-step-counter').textContent = `${index + 1} / ${landmarks.length}`;
+            document.getElementById('drawer-desc').textContent = lm.desc;
+            document.getElementById('drawer-fact').textContent = lm.fact;
+
+            const tagsEl = document.getElementById('drawer-tags');
+            tagsEl.innerHTML = lm.tags.map(tag =>
+                `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/10">${tag}</span>`
+            ).join('');
+
+            document.getElementById('btn-prev').disabled = index === 0;
+            document.getElementById('btn-prev').style.opacity = index === 0 ? '0.4' : '1';
+
+            const drawer = document.getElementById('detail-drawer');
+            drawer.classList.remove('closed');
+
+            // Subtle bounce on icon inside drawer
+            gsap.fromTo('#drawer-icon',
+                { scale: 0.6, opacity: 0, rotate: -10 },
+                { scale: 1, opacity: 1, rotate: 0, duration: 0.5, ease: 'back.out(1.7)' }
+            );
+        }
+
+        // ---------- Camera (aspect-aware, works for phones, tablets & desktop) ----------
+        const MAP_W = 1200, WORLD_H = 1100, TOP_PAD = -120;
+        const mapWrap = document.getElementById('map-wrapper');
+        const svgEl = document.getElementById('journey-svg');
+        const camState = { cx: 155, cy: 250, w: 900, fy: 0.5 };
+        let overviewMode = false;
+        let justPanned = false;
+
+        const isCompact = () => mapWrap.clientWidth < 700;
+        // On phones the info sheet covers the bottom, so the target sits higher on screen
+        const focusYFor = () => (isCompact() ? 0.3 : 0.5);
+        function zoomWFor(id) {
+            const cw = mapWrap.clientWidth || 1, ch = mapWrap.clientHeight || 1;
+            if (!isCompact()) return id === 'tunis' ? 980 : 880;
+            return Math.min(340, (700 * cw) / ch);
+        }
+        function overviewParams() {
+            return isCompact()
+                ? { cx: 740, cy: 395, w: 490, fy: 0.5 }
+                : { cx: 600, cy: 360, w: 1200, fy: 0.5 };
+        }
+
+        function applyCam() {
+            const cw = mapWrap.clientWidth || 1, ch = mapWrap.clientHeight || 1;
+            const w = Math.min(MAP_W, Math.max(240, camState.w));
+            const h = (w * ch) / cw;
+            let l = camState.cx - w / 2;
+            let t = camState.cy - camState.fy * h;
+            l = Math.min(Math.max(l, 0), MAP_W - w);
+            t = Math.min(Math.max(t, TOP_PAD), Math.max(TOP_PAD, WORLD_H - h));
+            camState.w = w;
+            camState.cx = l + w / 2;           // write back so dragging never gets "sticky" at the edges
+            camState.cy = t + camState.fy * h;
+            svgEl.setAttribute('viewBox', `${l.toFixed(2)} ${t.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)}`);
+        }
+
+        function cameraTo(p, duration, ease = 'power3.inOut') {
+            gsap.killTweensOf(camState);
+            gsap.to(camState, { cx: p.cx, cy: p.cy, w: p.w, fy: p.fy, duration, ease, onUpdate: applyCam });
+        }
+
+        function snapTo(idx) {
+            const lm = landmarks[idx];
+            gsap.killTweensOf(camState);
+            currentIndex = idx;
+            overviewMode = false;
+            document.getElementById('active-flight-line').setAttribute('d', '');
+            gsap.set('#airplane-group', { x: lm.x, y: lm.y, rotation: idx === 0 ? -18 : 0 });
+            camState.cx = lm.x; camState.cy = lm.y;
+            camState.w = zoomWFor(lm.id); camState.fy = focusYFor();
+            applyCam();
+            updateActiveUI(idx);
+        }
+
+        // ---------- Touch / mouse gestures: drag to pan, pinch / wheel to zoom ----------
+        const pointers = new Map();
+        let drag = null, pinch = null, panTimer = null;
+        const clampW = (v) => Math.min(MAP_W, Math.max(240, v));
+
+        svgEl.addEventListener('pointerdown', (e) => {
+            if (isFlying) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (pointers.size === 1) {
+                drag = { x: e.clientX, y: e.clientY, cx: camState.cx, cy: camState.cy, moved: false };
+            } else if (pointers.size === 2) {
+                const [p1, p2] = [...pointers.values()];
+                pinch = { d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, w0: camState.w };
+                drag = null;
+            }
+        });
+
+        svgEl.addEventListener('pointermove', (e) => {
+            if (!pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (isFlying) return;
+            if (pinch && pointers.size >= 2) {
+                const [p1, p2] = [...pointers.values()];
+                const d = Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1;
+                camState.w = clampW((pinch.w0 * pinch.d0) / d);
+                justPanned = true;
+                applyCam();
+                return;
+            }
+            if (drag) {
+                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+                if (!drag.moved) {
+                    if (Math.hypot(dx, dy) < 8) return;
+                    drag.moved = true;
+                    justPanned = true;
+                    gsap.killTweensOf(camState);
+                    try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
+                    svgEl.classList.add('panning');
+                }
+                const k = camState.w / (mapWrap.clientWidth || 1);
+                camState.cx = drag.cx - dx * k;
+                camState.cy = drag.cy - dy * k;
+                applyCam();
+            }
+        });
+
+        function endPointer(e) {
+            pointers.delete(e.pointerId);
+            if (pointers.size < 2) pinch = null;
+            if (pointers.size === 1) {
+                const p = [...pointers.values()][0];
+                drag = { x: p.x, y: p.y, cx: camState.cx, cy: camState.cy, moved: true };
+            } else {
+                drag = null;
+            }
+            svgEl.classList.remove('panning');
+            clearTimeout(panTimer);
+            panTimer = setTimeout(() => { justPanned = false; }, 60);
+        }
+        svgEl.addEventListener('pointerup', endPointer);
+        svgEl.addEventListener('pointercancel', endPointer);
+
+        svgEl.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (isFlying) return;
+            camState.w = clampW(camState.w * Math.exp(e.deltaY * 0.0012));
+            applyCam();
+        }, { passive: false });
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                if (isFlying) return;
+                if (overviewMode) {
+                    Object.assign(camState, overviewParams());
+                } else {
+                    const lm = landmarks[currentIndex];
+                    camState.cx = lm.x; camState.cy = lm.y;
+                    camState.w = zoomWFor(lm.id); camState.fy = focusYFor();
+                }
+                applyCam();
+            }, 150);
+        });
+
+        // ---------- Celebration when Hidaya reaches Ahmed ----------
+        function celebrate() {
+            const layer = document.getElementById('hearts-layer');
+            const emojis = ['💛', '❤️', '✨', '💖'];
+            for (let i = 0; i < 24; i++) {
+                const el = document.createElement('span');
+                el.className = 'heart-pop';
+                el.textContent = emojis[i % emojis.length];
+                el.style.left = (4 + Math.random() * 90) + '%';
+                el.style.fontSize = (18 + Math.random() * 22) + 'px';
+                layer.appendChild(el);
+                anime({
+                    targets: el,
+                    translateY: -(window.innerHeight * 0.55 + Math.random() * 160),
+                    translateX: () => anime.random(-30, 30),
+                    rotate: () => anime.random(-25, 25),
+                    opacity: [{ value: 1, duration: 200 }, { value: 0, duration: 1400, delay: 900 }],
+                    duration: 2600 + Math.random() * 700,
+                    delay: i * 70,
+                    easing: 'easeOutQuad',
+                    complete: () => el.remove()
+                });
+            }
+        }
+
+        function flyToLandmark(targetIndex, onCompleteCallback) {
+            if (targetIndex < 0 || targetIndex >= landmarks.length) return;
+            if (isFlying) return;
+            const from = landmarks[currentIndex];
+            const to = landmarks[targetIndex];
+            const activeLine = document.getElementById('active-flight-line');
+
+            overviewMode = false;
+            const targetW = zoomWFor(to.id);
+            const targetFy = focusYFor();
+
+            if (targetIndex === currentIndex) {
+                cameraTo({ cx: to.x, cy: to.y, w: targetW, fy: targetFy }, 0.6, 'power2.out');
+                populateDrawer(targetIndex);
+                updateActiveUI(targetIndex);
+                if (onCompleteCallback) onCompleteCallback();
+                return;
+            }
+
+            isFlying = true;
+            playTone('takeoff');
+            showToast(`✈️ جاري الطيران إلى ${to.shortName}...`);
+
+            // Draw SVG curved path
+            const d = buildCurvedPath(from, to);
+            activeLine.setAttribute('d', d);
+            const pathLength = activeLine.getTotalLength();
+
+            gsap.killTweensOf(['#airplane-group', activeLine, camState]);
+            gsap.set(activeLine, { strokeDasharray: pathLength, strokeDashoffset: pathLength });
+
+            // Duration scales nicely with distance
+            const dist = Math.hypot(to.x - from.x, to.y - from.y);
+            const duration = Math.min(2.6, Math.max(1.15, dist / 240));
+
+            const follow = { p: 0 };
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    currentIndex = targetIndex;
+                    isFlying = false;
+                    camState.cx = to.x; camState.cy = to.y;
+                    applyCam();
+                    updateActiveUI(targetIndex);
+                    populateDrawer(targetIndex);
+                    playTone('arrive');
+                    if (to.special) celebrate();
+                    if (onCompleteCallback) onCompleteCallback();
+                }
+            });
+
+            // 1. Animate active line drawing
+            tl.to(activeLine, { strokeDashoffset: 0, duration: duration, ease: 'power2.inOut' }, 0);
+
+            // 2. Fly airplane along the curved path with auto-rotation
+            tl.to('#airplane-group', {
+                duration: duration,
+                ease: 'power2.inOut',
+                motionPath: { path: activeLine, align: activeLine, autoRotate: true, alignOrigin: [0.5, 0.5] }
+            }, 0);
+
+            // 3. Camera follows the plane along the same path
+            tl.to(follow, {
+                p: 1,
+                duration: duration,
+                ease: 'power2.inOut',
+                onUpdate: () => {
+                    const pt = activeLine.getPointAtLength(follow.p * pathLength);
+                    camState.cx = pt.x;
+                    camState.cy = pt.y;
+                    applyCam();
+                }
+            }, 0);
+
+            // 4. Zoom level / vertical focus settle for the destination
+            tl.to(camState, { w: targetW, fy: targetFy, duration: duration, ease: 'power2.inOut', onUpdate: applyCam }, 0);
+        }
+
+        function resetOverview() {
+            stopAutoTour();
+            if (isFlying) return;
+            overviewMode = true;
+            cameraTo(overviewParams(), 1.0);
+            document.getElementById('detail-drawer').classList.add('closed');
+            showToast('🗺️ عرض الخريطة الذهنية كاملة');
+        }
+
+        function setTourBtn(active) {
+            document.getElementById('btn-auto-tour').innerHTML = active
+                ? `<i class="fa-solid fa-pause"></i><span class="hidden sm:inline">إيقاف الرحلة</span><span class="sm:hidden">إيقاف</span>`
+                : `<i class="fa-solid fa-play"></i><span class="hidden sm:inline">ابدأ الرحلة بالطائرة</span><span class="sm:hidden">ابدأ</span>`;
+        }
+
+        // ============================================================
+        // 6. AUTO-TOUR ENGINE
+        // ============================================================
+        function startAutoTour() {
+            const btn = document.getElementById('btn-auto-tour');
+            if (autoTourActive) {
+                stopAutoTour();
+                return;
+            }
+            autoTourActive = true;
+            setTourBtn(true);
+
+            // If at the end, restart from Tunisia
+            if (currentIndex >= landmarks.length - 1) {
+                snapTo(0);
+            }
+
+            const runStep = () => {
+                if (!autoTourActive) return;
+                const nextIdx = currentIndex + 1;
+                if (nextIdx >= landmarks.length) {
+                    stopAutoTour();
+                    showToast('💛 وصلتِ يا هداية! أحمد في استقبالك في المنصورة');
+                    return;
+                }
+                flyToLandmark(nextIdx, () => {
+                    if (!autoTourActive) return;
+                    autoTourTimer = setTimeout(runStep, 3000);
+                });
+            };
+
+            populateDrawer(currentIndex);
+            autoTourTimer = setTimeout(runStep, currentIndex === 0 ? 700 : 1200);
+        }
+
+        function stopAutoTour() {
+            autoTourActive = false;
+            clearTimeout(autoTourTimer);
+            const btn = document.getElementById('btn-auto-tour');
+            setTourBtn(false);
+        }
+
+        // ============================================================
+        // 7. EVENT LISTENERS & INITIALIZATION
+        // ============================================================
+        document.getElementById('btn-auto-tour').addEventListener('click', startAutoTour);
+
+        document.getElementById('btn-replay').addEventListener('click', () => {
+            stopAutoTour();
+            if (isFlying) return;
+            snapTo(0);
+            populateDrawer(0);
+            setTimeout(startAutoTour, 500);
+        });
+
+        document.getElementById('btn-overview').addEventListener('click', resetOverview);
+
+        document.getElementById('drawer-close').addEventListener('click', () => {
+            document.getElementById('detail-drawer').classList.add('closed');
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            stopAutoTour();
+            if (currentIndex < landmarks.length - 1) {
+                flyToLandmark(currentIndex + 1);
+            } else {
+                flyToLandmark(0);
+            }
+        });
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            stopAutoTour();
+            if (currentIndex > 0) {
+                flyToLandmark(currentIndex - 1);
+            }
+        });
+
+        // Sound Toggle
+        document.getElementById('btn-sound').addEventListener('click', (e) => {
+            soundEnabled = !soundEnabled;
+            e.currentTarget.innerHTML = soundEnabled
+                ? `<i class="fa-solid fa-volume-high text-sm text-teal-400"></i>`
+                : `<i class="fa-solid fa-volume-xmark text-sm"></i>`;
+            if (soundEnabled) playTone('arrive');
+        });
+
+        // Theme Toggle (Twilight Navy / Light Sand)
+        document.getElementById('btn-theme').addEventListener('click', (e) => {
+            document.body.classList.toggle('theme-sand');
+            const isSand = document.body.classList.contains('theme-sand');
+            e.currentTarget.innerHTML = isSand
+                ? `<i class="fa-solid fa-moon text-sm text-slate-700"></i>`
+                : `<i class="fa-solid fa-sun text-sm text-amber-400"></i>`;
+        });
+
+        // Keyboard Arrow Support (RTL friendly)
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') {
+                stopAutoTour();
+                if (currentIndex < landmarks.length - 1) flyToLandmark(currentIndex + 1);
+            } else if (e.key === 'ArrowRight') {
+                stopAutoTour();
+                if (currentIndex > 0) flyToLandmark(currentIndex - 1);
+            } else if (e.key === 'Escape') {
+                resetOverview();
+            }
+        });
+
+        // Boot Application
+        snapTo(0); // frame the starting point immediately (before fonts / CDNs finish loading)
+
+        window.addEventListener('load', () => {
+            buildParticles();
+            buildNodesAndTimeline();
+            startAmbientAnimations();
+            snapTo(0);
+
+            // Intro reveal
+            gsap.from('.map-node', {
+                scale: 0,
+                opacity: 0,
+                duration: 0.7,
+                stagger: 0.08,
+                ease: 'back.out(1.7)'
+            });
+
+            // Welcome screen (personal message)
+            document.getElementById('welcome-title').textContent = CONFIG.welcomeTitle;
+            document.getElementById('welcome-msg').textContent = CONFIG.welcomeMessage;
+            const welcome = document.getElementById('welcome');
+            const closeWelcome = (cb) => {
+                gsap.to(welcome, {
+                    opacity: 0, duration: 0.5,
+                    onComplete: () => { welcome.style.display = 'none'; if (cb) cb(); }
+                });
+            };
+            document.getElementById('welcome-start').addEventListener('click', () => closeWelcome(startAutoTour));
+            document.getElementById('welcome-explore').addEventListener('click', () => closeWelcome(() => populateDrawer(0)));
+        });
+    </script>
+</body>
+</html>
